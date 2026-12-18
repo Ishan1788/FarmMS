@@ -1,24 +1,67 @@
-## 1. Purpose
+# Farm Ledger
 
-A simple web app for the farm owners to record what the farm spends, what it earns, and how many birds are alive, so they can see monthly cost, monthly income, net income and how much of the starting investment has been recovered. The birds are not laying yet; costs come first, egg sales come later.
+Farm Ledger is a local-only ledger for one egg-laying farm. The app, API, database, and backups run on your own computer; no hosting or cloud services are used.
 
-The main goal is basic expense tracking that owners can extend themselves. Everything else exists to support that.
-## 3. Out of scope for v1
+The confirmed business requirements are in [Scope.md](./Scope.md). The selected local stack and phase checklist are in [docs/PLAN.md](./docs/PLAN.md).
 
-Feed stock and feed costing, egg grades and egg stock, loose eggs, supplier credit, offline mode, receipt or photo uploads, audit logs with before/after values, a restore screen, Nepali-language screens, multiple houses or farms, native mobile apps.
+## Requirements
 
-## 4. Technology
+- Node.js 22 or newer
+- npm
 
-| Part | Choice |
-| --- | --- |
-| Frontend | React + Vite + TypeScript |
-| UI | Tailwind CSS + shadcn/ui; responsive, tested at 390 px (phone) and 1366x768 (desktop) |
-| Charts | Recharts |
-| API | Hono on Cloudflare Pages Functions |
-| Database | Cloudflare D1 (SQLite) with Drizzle ORM and versioned migrations |
-| Validation | Zod, shared between forms and API |
-| Auth | Email + password, server-side sessions in an HttpOnly, Secure, SameSite=Lax cookie; login rate limit; CSRF protection |
-| BS/AD dates | An npm converter such as @remotemerge/nepali-date-converter (supports 1975 to 2099 BS). Store AD in the database; convert for display |
-| Reports | Excel/CSV and PDF generated in the browser (ExcelJS or SheetJS, and jsPDF with autotable) |
-| Hosting | Cloudflare Pages on the free subdomain |
+## First-time setup
 
+From the project root:
+
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run create-admin
+```
+
+The create-admin command prompts for the first Admin email and password. Use a password with at least 12 characters. It can only create the initial account once.
+
+## Run in development
+
+```powershell
+npm run dev
+```
+
+Open <http://127.0.0.1:5173>. Vite proxies local API requests to Express on port 3001.
+
+## Run as one local process
+
+```powershell
+npm start
+```
+
+This builds the frontend and backend, then serves the full app at <http://127.0.0.1:3001>.
+
+## Database and backups
+
+The default SQLite database is `backend/data/farm.db`. It is created and migrated automatically when the backend starts. To create a consistent SQLite backup after the app has initialized the database:
+
+```powershell
+npm run backup
+```
+
+Backups are written to `backend/data/backups/`. Database and backup files, `.env`, and dependencies are excluded from Git. Keep backup copies somewhere safe; the application does not upload data anywhere.
+
+Configuration is in `.env`: `PORT` defaults to `3001`, `HOST` to `127.0.0.1`, and `DB_PATH` to `backend/data/farm.db`. Set `HOST=0.0.0.0` only if you want devices on your local Wi-Fi to access the app.
+
+## Checks
+
+```powershell
+npm run typecheck
+npm test
+npm run build
+```
+
+## Folder map
+
+- `backend/src/modules/` — API feature modules; routes handle HTTP, services hold business rules, and repositories own SQL.
+- `backend/src/db/` — SQLite connection, numbered SQL migrations, and migration runner.
+- `backend/scripts/` — initial Admin creation and safe local backup.
+- `frontend/src/features/` — user-facing feature modules added phase by phase.
+- `frontend/src/components/ui/` and `frontend/src/lib/` — shared UI and helpers.
+- `docs/` — specification source, architecture, and phase checklist.
