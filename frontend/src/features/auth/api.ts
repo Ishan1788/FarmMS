@@ -1,4 +1,5 @@
 import { apiRequest } from "@/api/client";
+import type { CalendarPreference } from "@/lib/bsDate";
 import type { User } from "./types";
 
 interface UserResponse {
@@ -20,4 +21,11 @@ export async function signIn(email: string, password: string): Promise<User> {
 
 export function signOut(): Promise<void> {
   return apiRequest<void>("/api/v1/auth/logout", { method: "POST" });
+}
+
+export async function saveCalendarPreference(calendarPref: CalendarPreference): Promise<void> {
+  await apiRequest<{ calendarPref: CalendarPreference }>("/api/v1/users/me/calendar-preference", {
+    method: "PATCH",
+    body: JSON.stringify({ calendarPref }),
+  });
 }

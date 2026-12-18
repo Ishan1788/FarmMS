@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/api/client";
-import { getCurrentUser, signIn, signOut } from "@/features/auth/api";
+import { getCurrentUser, saveCalendarPreference, signIn, signOut } from "@/features/auth/api";
 import type { User } from "@/features/auth/types";
+import type { CalendarPreference } from "@/lib/bsDate";
 
 interface AuthContextValue {
   user: User | null;
@@ -9,6 +10,7 @@ interface AuthContextValue {
   startupError: string | null;
   login(email: string, password: string): Promise<void>;
   logout(): Promise<void>;
+  setCalendarPreference(preference: CalendarPreference): Promise<void>;
   retry(): void;
 }
 
@@ -53,10 +55,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }, []);
 
+  const setCalendarPreference = useCallback(async (preference: CalendarPreference) => {
+    await saveCalendarPreference(preference);
+    setUser((current) => current ? { ...current, calendarPref: preference } : current);
+  }, []);
+
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
   const value = useMemo(
-    () => ({ user, loading, startupError, login, logout, retry }),
-    [user, loading, startupError, login, logout, retry],
+    () => ({ user, loading, startupError, login, logout, setCalendarPreference, retry }),
+    [user, loading, startupError, login, logout, setCalendarPreference, retry],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -54,6 +54,25 @@ export function updateLastLogin(db: Database.Database, userId: string, now: stri
   db.prepare("UPDATE users SET last_login_at = ?, updated_at = ? WHERE id = ?").run(now, now, userId);
 }
 
+export function findPasswordHash(db: Database.Database, userId: string): string | undefined {
+  const row = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(userId) as
+    | { password_hash: string }
+    | undefined;
+  return row?.password_hash;
+}
+
+export function updatePassword(
+  db: Database.Database,
+  input: { userId: string; passwordHash: string; currentTokenHash: string; now: string },
+): void {
+  db.prepare("UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?")
+    .run(input.passwordHash, input.now, input.userId);
+  db.prepare(`
+    UPDATE sessions SET revoked_at = ?
+    WHERE user_id = ? AND token_hash != ? AND revoked_at IS NULL
+  `).run(input.now, input.userId, input.currentTokenHash);
+}
+
 export function revokeSession(db: Database.Database, tokenHash: string, now: string): void {
   db.prepare(`
     UPDATE sessions SET revoked_at = ?

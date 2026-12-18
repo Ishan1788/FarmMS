@@ -1,9 +1,10 @@
-import type { InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes } from "react";
 
 type Props = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string };
 
 export function Input({ label, error, id, className = "", ...props }: Props) {
-  const inputId = id ?? props.name;
+  const generatedId = useId();
+  const inputId = id ?? props.name ?? generatedId;
   return (
     <div className="grid gap-1.5">
       <label className="text-sm font-medium text-slate-700" htmlFor={inputId}>

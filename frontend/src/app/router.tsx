@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./providers";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
+import { SettingsPage } from "@/features/settings/pages/SettingsPage";
+import { UsersPage } from "@/features/users/pages/UsersPage";
 
 function AppRoutes() {
   const { user, loading, startupError, retry } = useAuth();
@@ -23,10 +25,25 @@ function AppRoutes() {
     );
   }
 
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
-      <Route path="*" element={user ? <DashboardPage /> : <Navigate to="/login" replace />} />
+      <Route path="/login" element={<Navigate to="/" replace />} />
+      <Route path="/" element={<DashboardPage />} />
+      <Route path="/settings" element={<SettingsPage />} />
+      <Route
+        path="/settings/users"
+        element={user.role === "ADMIN" ? <UsersPage /> : <Navigate to="/settings" replace />}
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

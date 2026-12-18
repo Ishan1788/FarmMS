@@ -15,11 +15,13 @@ From the project root:
 
 ```powershell
 npm install
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm run create-admin
 ```
 
 The create-admin command prompts for the first Admin email and password. Use a password with at least 12 characters. It can only create the initial account once.
+
+Phase 1 adds Admin user/role management, self-service password changes, per-user BS/AD calendar preferences, and the editable category and death-reason lists. Payment methods are fixed choices.
 
 ## Run in development
 

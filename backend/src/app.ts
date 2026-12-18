@@ -5,7 +5,10 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { projectRoot } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { requireAuth } from "./middleware/auth.js";
 import { createAuthRouter } from "./modules/auth/routes.js";
+import { createSettingsRouter } from "./modules/settings/routes.js";
+import { createUsersRouter } from "./modules/users/routes.js";
 import { AppError } from "./shared/errors.js";
 
 export function createApp(db: Database.Database, serveFrontend = false): express.Express {
@@ -27,6 +30,8 @@ export function createApp(db: Database.Database, serveFrontend = false): express
 
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.use("/api/v1/auth", createAuthRouter(db));
+  app.use("/api/v1/users", requireAuth(db), createUsersRouter(db));
+  app.use("/api/v1/settings", requireAuth(db), createSettingsRouter(db));
   app.use("/api", (_req, _res, next) => next(new AppError(404, "API route not found.")));
 
   if (serveFrontend) {

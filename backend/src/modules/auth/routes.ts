@@ -2,10 +2,11 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import type Database from "better-sqlite3";
 import { config } from "../../config/env.js";
+import { getAuthenticatedUser, requireAuth } from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
 import { AppError } from "../../shared/errors.js";
-import { loginSchema } from "./schema.js";
-import { getCurrentUser, login, logout } from "./service.js";
+import { changePasswordSchema, loginSchema } from "./schema.js";
+import { changeOwnPassword, getCurrentUser, login, logout } from "./service.js";
 
 const SESSION_COOKIE = "farm_session";
 
@@ -53,6 +54,23 @@ export function createAuthRouter(db: Database.Database): Router {
       next(error);
     }
   });
+
+  router.post(
+    "/change-password",
+    requireAuth(db),
+    validateBody(changePasswordSchema),
+    async (req, res, next) => {
+      try {
+        const user = getAuthenticatedUser(req);
+        const token = readToken(req.cookies[SESSION_COOKIE]);
+        if (!token) throw new AppError(401, "You are not signed in.");
+        await changeOwnPassword(db, { userId: user.id, token, ...req.body });
+        res.json({ message: "Password updated." });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 
   router.get("/me", (req, res, next) => {
     try {
